@@ -293,6 +293,45 @@ def test_only_policy_definition_is_exempt(repository: Path, prohibited_name: str
     assert check(repository) == ["docs/moved.py:1: prohibited reference in added text"]
 
 
+@pytest.mark.parametrize("source_state", ["published", "diverged", "missing"])
+@pytest.mark.parametrize("local_violation", [False, True])
+def test_fork_push_uses_published_source_without_hiding_local_stack(
+    repository: Path, prohibited_name: str, source_state: str, local_violation: bool
+) -> None:
+    base = git(repository, "rev-parse", "HEAD").decode().strip()
+    git(repository, "update-ref", "refs/remotes/origin/main", base)
+    git(repository, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+    git(repository, "remote", "add", "upstream", "https://source.example.test/project.git")
+    (repository / "source.txt").write_text(f"{prohibited_name}\n", encoding="utf-8")
+    git(repository, "add", ".")
+    git(repository, "-c", "core.hooksPath=/dev/null", "commit", "-qm", "source release")
+    source = git(repository, "rev-parse", "HEAD").decode().strip()
+    if source_state != "missing":
+        git(repository, "update-ref", "refs/remotes/upstream/main", source)
+        git(repository, "symbolic-ref", "refs/remotes/upstream/HEAD", "refs/remotes/upstream/main")
+    if source_state == "diverged":
+        git(repository, "switch", "-c", "fork-default", base)
+        git(repository, "-c", "core.hooksPath=/dev/null", "commit", "--allow-empty", "-qm", "fork")
+        git(repository, "update-ref", "refs/remotes/origin/main", "HEAD")
+        git(repository, "switch", "--detach", source)
+    (repository / "local.txt").write_text(
+        f"{prohibited_name}\n" if local_violation else "safe\n", encoding="utf-8"
+    )
+    git(repository, "add", ".")
+    git(repository, "-c", "core.hooksPath=/dev/null", "commit", "-qm", "prerequisite")
+    previous_tip = git(repository, "rev-parse", "HEAD").decode().strip()
+    git(repository, "-c", "core.hooksPath=/dev/null", "commit", "--allow-empty", "-qm", "patch")
+    if source_state == "missing":
+        with pytest.raises(subprocess.CalledProcessError):
+            check(repository, previous_tip, "HEAD", remote="origin")
+        return
+    findings = check(repository, previous_tip, "HEAD", remote="origin")
+    assert ("source.txt:1: prohibited reference in added text" in findings) == (
+        source_state == "diverged"
+    )
+    assert ("local.txt:1: prohibited reference in added text" in findings) == local_violation
+
+
 def test_missing_base_fails_closed(repository: Path) -> None:
     with pytest.raises(subprocess.CalledProcessError):
         check(repository, "missing-ref", "HEAD")
