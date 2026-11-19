@@ -115,11 +115,34 @@ def check(
                 if error.returncode != 1:
                     raise
             else:
-                # Check the whole branch, excluding history already on the remote default.
-                # The old push tip can retain prerequisite commits from before a rebase.
-                ancestor = (
-                    git(root, "merge-base", upstream.decode().strip(), target).decode().strip()
-                )
+                default_head = upstream.decode().strip()
+                if remote != "upstream":
+                    try:
+                        git(root, "config", "--get", "remote.upstream.url")
+                    except subprocess.CalledProcessError as error:
+                        if error.returncode != 1:
+                            raise
+                    else:
+                        source_head = (
+                            git(
+                                root,
+                                "rev-parse",
+                                "--verify",
+                                "refs/remotes/upstream/HEAD^{commit}",
+                            )
+                            .decode()
+                            .strip()
+                        )
+                        common = (
+                            git(root, "merge-base", default_head, source_head).decode().strip()
+                        )
+                        # A fork's default can lag its source. Only advance along
+                        # that published lineage, never to the old patch tip.
+                        if common == default_head:
+                            default_head = source_head
+                # Check the whole patch stack, including prerequisites retained
+                # by an old push tip after rebasing.
+                ancestor = git(root, "merge-base", default_head, target).decode().strip()
         revisions = [ancestor, target]
     options = ["--no-ext-diff", "--no-textconv", "--no-color"]
     entries = iter(
