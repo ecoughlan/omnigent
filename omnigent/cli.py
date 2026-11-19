@@ -11319,7 +11319,7 @@ def _base_daemon_status_payload(record: _HostDaemonRecord) -> _HostPayload:
         "mode": record.mode,
         "server_url": base_url,
         "pid": record.pid,
-        "process": "online" if _pid_is_recorded_daemon(record) else "offline",
+        "process": "online" if _daemon_owner_is_live(record) else "offline",
         "log_path": record.log_path,
         "host_id": host_id,
         "host_status": None,

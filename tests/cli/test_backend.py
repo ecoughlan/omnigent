@@ -1812,12 +1812,14 @@ _NON_ADMIN_ME = cli._HostHttpResult(
 )
 
 
+@pytest.mark.parametrize("held_lock", [False, True], ids=["pid-fallback", "clock-shift"])
 def test_host_status_json_reports_daemon_host_and_sessions(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, held_lock: bool
 ) -> None:
-    """``host status --json`` includes daemon, host, runner, and sessions."""
+    """A held ownership lock survives process timestamp shifts after suspend."""
     monkeypatch.setattr(cli, "_HOST_PID_PATH", tmp_path / "host.pid")
-    monkeypatch.setattr(cli, "_pid_is_recorded_daemon", lambda record: cli._pid_alive(record.pid))
+    monkeypatch.setattr(cli, "_record_flock_is_held", lambda path: held_lock)
+    monkeypatch.setattr(cli, "_pid_is_recorded_daemon", lambda record: not held_lock)
     monkeypatch.setattr(cli, "_pid_alive", lambda pid: True)
     _write_daemon_registry_record(
         tmp_path,
@@ -1879,6 +1881,7 @@ def test_host_status_json_reports_daemon_host_and_sessions(
 
     assert result.exit_code == 0, result.output
     assert '"target": "https://server.example.com"' in result.output
+    assert '"process": "online"' in result.output
     assert '"host_status": "online"' in result.output
     assert '"id": "conv_owned"' in result.output
     assert '"runner_online": true' in result.output
