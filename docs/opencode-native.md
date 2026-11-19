@@ -115,11 +115,9 @@ from the host's OpenCode config directory. Entries are linked individually (copi
 when symlinks are unavailable); generated configuration and framework instructions
 remain private. TUI preferences are copied without rewriting the user's settings.
 
-Disabled user MCP servers stay disabled initially. OpenCode can connect and disconnect
-them at runtime without changing that default, using its MCP controls or the
-`POST /api/experimental/mcp/<name>/connect` and `.../disconnect` endpoints on the
-conversation's private server. Connected tools still go through Omnigent's permission
-policy; disconnecting removes them from the model's tool catalog.
+Ambient user MCP servers are not imported into managed sessions. The agent spec
+and Omnigent relay define the task-scoped tool allowlist; preserving user resources
+does not widen it. Configure required MCP tools in the agent spec.
 
 ## One server per conversation
 

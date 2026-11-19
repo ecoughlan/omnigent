@@ -208,9 +208,8 @@ def _gate_pending(mock_url: str) -> bool:
     return bool(response.json().get("pending"))
 
 
-def test_disabled_user_mcp_can_be_enabled_and_disabled_at_runtime(
+def test_user_resources_do_not_import_ambient_mcp_servers(
     opencode_host: oc.OpenCodeHost,
-    mock_url: str,
 ) -> None:
     workspace = opencode_host.workspace("runtime-mcp")
     session_id = opencode_host.create_session(workspace)
@@ -221,56 +220,13 @@ def test_disabled_user_mcp_can_be_enabled_and_disabled_at_runtime(
         "x-opencode-directory": urllib.parse.quote(str(workspace), safe="!~*'()"),
     }
     with httpx.Client(base_url=state.server_base_url, headers=headers, timeout=30) as native:
-        poll_until(
-            lambda: any(
-                row["name"] == "runtime" and row["status"]["status"] == "disabled"
-                for row in native.get("/api/mcp").json()["data"]
-            ),
-            timeout_s=30,
-            interval_s=0.2,
-        )
-        native.post("/api/experimental/mcp/runtime/connect").raise_for_status()
-        marker = _marker("MCP-CATALOG")
-        _script(mock_url, marker, [{"text": f"CATALOG-{marker}"}])
-        oc.turn(opencode_host.client, session_id, marker)
-        requests = _requests_with(mock_url, marker)
-        names = {
-            tool["function"]["name"] for request in requests for tool in request.get("tools", [])
-        }
-        tool_name = next(
-            name for name in names if name.startswith("runtime_") and name.endswith("echo")
-        )
-        marker = _marker("MCP-CALL")
-        _script(
-            mock_url,
-            marker,
-            [
-                {
-                    "tool_calls": [
-                        {
-                            "call_id": "runtime_echo",
-                            "name": tool_name,
-                            "arguments": json.dumps({"text": f"MCP-OUTPUT-{marker}"}),
-                        }
-                    ]
-                },
-                {"text": f"MCP-DONE-{marker}"},
-            ],
-        )
-        items = oc.turn(opencode_host.client, session_id, marker)
-        assert any(f"MCP-OUTPUT-{marker}" in output for output in oc.outputs(items)), (
-            oc.transcript(items)
-        )
-        native.post("/api/experimental/mcp/runtime/disconnect").raise_for_status()
-        marker = _marker("MCP-DISABLED")
-        _script(mock_url, marker, [{"text": f"DISABLED-{marker}"}])
-        oc.turn(opencode_host.client, session_id, marker)
-        for request in _requests_with(mock_url, marker):
-            assert tool_name not in {tool["function"]["name"] for tool in request.get("tools", [])}
+        response = native.get("/api/mcp")
+        response.raise_for_status()
+        assert "runtime" not in {row["name"] for row in response.json()["data"]}
     config = json.loads(
         (Path(state.xdg_config_home or "") / "opencode" / "opencode.json").read_text()
     )
-    assert config["mcp"]["servers"]["runtime"]["disabled"] is True
+    assert "runtime" not in config["mcp"]["servers"]
 
 
 def test_reply_reaches_the_bound_mock_and_renders_once(
