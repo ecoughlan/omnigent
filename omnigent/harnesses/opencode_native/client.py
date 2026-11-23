@@ -31,10 +31,10 @@ from omnigent.util.json_types import JsonObject as _JsonObject
 
 _logger = logging.getLogger(__name__)
 
-# The 2.x ``/api/*`` contract is validated through 2.3.0. Keep runtime and
+# The 2.x ``/api/*`` contract is validated through 2.4.0. Keep runtime and
 # onboarding on the same bounded range; newer minors need wire/journey validation.
 OPENCODE_MIN_VERSION = "2.0.18"
-OPENCODE_MAX_VERSION_EXCLUSIVE = "2.4.0"
+OPENCODE_MAX_VERSION_EXCLUSIVE = "2.5.0"
 
 # Escape hatch: any non-empty value accepts an OpenCode CLI outside the supported
 # range (a newer 2.x minor, or an as-yet-unvalidated 3.x) at launch and in setup.

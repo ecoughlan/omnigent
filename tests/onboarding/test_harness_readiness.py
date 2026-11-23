@@ -396,7 +396,13 @@ def test_auth_aware_native_harness_needs_auth_when_installed_not_signed_in(
 
 @pytest.mark.parametrize(
     "version,expected",
-    [("2.0.18", True), ("2.2.7", True), ("2.3.0", True), ("2.4.0", "version-too-low")],
+    [
+        ("2.0.18", True),
+        ("2.2.7", True),
+        ("2.3.0", True),
+        ("2.4.0", True),
+        ("2.5.0", "version-too-low"),
+    ],
 )
 def test_opencode_ready_without_provider_credentials(
     monkeypatch: pytest.MonkeyPatch, version: str, expected: bool | str
