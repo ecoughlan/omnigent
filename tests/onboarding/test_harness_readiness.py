@@ -332,7 +332,7 @@ def test_opencode_skip_version_check_admits_newer_cli(
     monkeypatch.setattr(hi.shutil, "which", lambda name: binary)
 
     def version_probe(argv: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
-        return subprocess.CompletedProcess(argv, 0, stdout="opencode v2.3.0\n", stderr="")
+        return subprocess.CompletedProcess(argv, 0, stdout="opencode v3.0.0\n", stderr="")
 
     monkeypatch.setattr(hi, "run_isolated", version_probe)
     assert _binary_availability_reason(hi.OPENCODE_KEY) == expected
