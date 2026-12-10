@@ -11,9 +11,9 @@ into the session, and web turns are injected over loopback HTTP.
 
 ## Supported version
 
-OpenCode **2.0.18 through 2.4.x** (`>=2.0.18,<2.5.0`), published on npm
+OpenCode **2.0.18 through 2.5.x** (`>=2.0.18,<2.6.0`), published on npm
 as `@opencode/cli`. The wire contract and native session journeys have been
-validated on **2.4.0**. Newer minors are refused until validated. OpenCode
+validated on **2.5.1**. Newer minors are refused until validated. OpenCode
 1.x (`opencode-ai`) is no longer supported. A host running an unsupported version
 reports the harness as *outdated* until it is upgraded.
 
@@ -29,7 +29,7 @@ reported as missing.
 ## Install and sign in
 
     npm rm -g opencode-ai            # only if OpenCode 1.x is installed
-    npm i -g @opencode/cli@2.4.0
+    npm i -g @opencode/cli@2.5.1
     opencode auth login              # optional; free models need no sign-in
     omnigent opencode
 
@@ -159,7 +159,7 @@ replays the history as a text preamble instead.
 
 ## Troubleshooting
 
-- *Harness is outdated*: install `@opencode/cli@2.4.0` as shown above.
+- *Harness is outdated*: install `@opencode/cli@2.5.1` as shown above.
 - *Auth-shaped turn error*: the model's provider needs a sign-in. Run
   `opencode auth login` on the host, or pick a free `opencode/…` model.
 - Diagnostics: set `OMNIGENT_HARNESS_STDERR_ENABLED=1` before starting the host

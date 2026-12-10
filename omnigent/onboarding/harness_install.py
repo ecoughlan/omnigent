@@ -143,7 +143,7 @@ _ANTIGRAVITY_MIN_VERSION = "1.1.13"
 # is wired yet — readiness is binary-only until an auth check exists. Pinned
 # exactly so setup does not install an untested release.
 OPENCODE_KEY = "opencode"
-_OPENCODE_PACKAGE = "@opencode/cli@2.4.0"
+_OPENCODE_PACKAGE = "@opencode/cli@2.5.1"
 # v1 ``opencode-ai`` links the same global ``opencode`` bin and npm refuses to
 # overwrite another package's bin (EEXIST). Omnigent doesn't remove packages it
 # didn't install, so setup stops with a message instead of uninstalling it.
